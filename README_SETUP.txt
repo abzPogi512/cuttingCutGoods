@@ -36,6 +36,7 @@ FILES
 - styles.css: responsive interface and camera preview styling.
 - Code.gs: Google Apps Script backend (same schema/API as previous version).
 - netlify.toml: Netlify publish/function configuration.
+- netlify/functions/api.js: secure server-side proxy from the app to Google Apps Script.
 
 GOOGLE SHEETS SETUP
 -------------------
@@ -53,9 +54,10 @@ The provided Code.gs remains compatible; no new sheet columns are required.
 DEPLOYMENT
 ----------
 1. Replace the frontend files in your Netlify site with the files in this package.
-2. Keep your existing Netlify function and environment variable GAS_WEB_APP_URL.
-3. Keep your existing Apps Script deployment. No backend change is required.
-4. Deploy the site over HTTPS and test with a known barcode whose value exactly
+2. The ZIP includes netlify/functions/api.js. Keep this folder structure when uploading.
+3. In Netlify Site configuration > Environment variables, add GAS_WEB_APP_URL with your deployed Apps Script /exec URL.
+4. Keep your existing Apps Script deployment. No backend change is required.
+5. Deploy the site over HTTPS and test with a known barcode whose value exactly
    matches an autonumber in Product Master.
 
 TROUBLESHOOTING
@@ -68,3 +70,10 @@ TROUBLESHOOTING
   matches Product Master.autonumber, including leading zeroes and spaces.
 - For best results, keep the barcode in focus, avoid glare, and show the entire
   bar pattern in the camera preview.
+
+
+BARCODE SCANNER LIBRARY FIX
+---------------------------
+This build loads ZXing from the published UMD entry point and automatically
+tries jsDelivr if unpkg fails. If you already deployed an earlier ZIP, replace
+the site files with this revised build and trigger a fresh Netlify deploy.

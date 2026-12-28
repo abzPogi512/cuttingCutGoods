@@ -1,6 +1,31 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172554"><title>Cut Goods Inventory</title><link rel="stylesheet" href="styles.css">
-<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script></head>
+<script>
+/* Load ZXing from its published UMD entry point; fall back to jsDelivr. */
+(function loadZXing(){
+  const urls = [
+    "https://unpkg.com/@zxing/browser@0.1.5",
+    "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"
+  ];
+  let index = 0;
+  function tryNext(){
+    if (index >= urls.length) {
+      console.error("ZXing could not be loaded from either CDN.");
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = urls[index++];
+    script.onload = function(){
+      if (window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) return;
+      script.remove();
+      tryNext();
+    };
+    script.onerror = function(){ script.remove(); tryNext(); };
+    document.head.appendChild(script);
+  }
+  tryNext();
+})();
+</script></head>
 <body><header><div class="wrap"><small>WAREHOUSE INVENTORY</small><h1>Cut Goods Inventory</h1><p>Product lookup, barcode scanning and bundle quantity recording</p></div></header><main>
 <section class="panel"><div class="head"><h2>01 · Inventory session</h2><span id="sessionStatus">Not started</span></div>
 <div id="sessionSetup" class="grid"><label>Person scanning<input id="scannedByInput" placeholder="Enter person's name"></label><label>Auditor<input id="auditorInput" placeholder="Enter auditor's name"></label><button id="startSessionBtn" class="primary wide">Start Inventory Session</button></div>
